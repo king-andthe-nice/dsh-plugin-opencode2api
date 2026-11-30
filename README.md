@@ -2,6 +2,13 @@
 
 一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API；DSH 关闭再打开会自动重启。
 
+## 1.2.1 更新
+
+- 修复停止/重启：按端口反查并终止进程（Windows `netstat` + `taskkill`，macOS/Linux/Android 用 `lsof`/`fuser`/`/proc`），不再依赖可能丢失的 pid 文件；启动改为健康检查通过才算成功，并自动接管已有健康实例。
+- 手机面板补齐「打开后台」「查看日志」「项目主页」，与桌面设置页功能一致。
+- 推荐模型改为 `big-pickle`（`deepseek-v4.1-flash-free` 更易触发上游匿名通道限流）。
+- 内置 opencode2api 版本仍固定为 v1.5.1；可用环境变量 `OPENCODE2API_VERSION` 覆盖后重装。
+
 ## 适用平台
 
 | 平台 | 架构 | 状态 |
@@ -25,8 +32,8 @@ dsh plugin --profile web add dsh-plugin-opencode2api
 | 方式 | 命令 | 前提 |
 |---|---|---|
 | GitHub | `dsh plugin --profile web add github:king-andthe-nice/dsh-plugin-opencode2api` | 能访问 GitHub |
-| 本地包 | `dsh plugin --profile web add ./dsh-plugin-opencode2api-1.2.0.tgz` | 有 17 KB 的 tgz |
-| 局域网 | `dsh plugin --profile web add http://<手机IP>:8000/dsh-plugin-opencode2api-1.2.0.tgz` | 手机先 `python3 -m http.server 8000` |
+| 本地包 | `dsh plugin --profile web add ./dsh-plugin-opencode2api-1.2.1.tgz` | 有 17 KB 的 tgz |
+| 局域网 | `dsh plugin --profile web add http://<手机IP>:8000/dsh-plugin-opencode2api-1.2.1.tgz` | 手机先 `python3 -m http.server 8000` |
 
 装好后引擎会自动下载程序（约 5 MB）、生成配置并在 `0.0.0.0:8080` 启动（本机和局域网都能连）。首次下载失败会每 30 秒重试。
 
@@ -45,7 +52,7 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
    本机：http://127.0.0.1:8080/v1
    局域网：http://<你的局域网IP>:8080/v1
    API Key：<随机生成>
-   推荐模型：deepseek-v4.1-flash-free
+   推荐模型：big-pickle
    ```
 
 3. 在 DSH 里添加 OpenAI 兼容服务商，Base URL 填上面的地址，API Key 填生成的 Key。
@@ -54,9 +61,9 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
 
 - **启动 / 停止 / 重启 / 重装**：重装会重新下载程序。
 - **仅本机 / 开局域网**：切换监听地址（`127.0.0.1` 或 `0.0.0.0`）。
-- **复制地址 / 复制 Key / 复制后台信息**：桌面设置页有复制按钮；手机面板有「复制接入 / 复制后台」。
+- **复制地址 / 复制 Key / 复制后台信息 / 打开后台**：桌面设置页与手机面板都提供。
 - **自动配置**：重新把本地 API 注册为模型商「本地免费 API」，并同步最新模型列表。
-- **运行日志**：桌面设置页可展开查看最后 40 行；手机看数据目录里的 `opencode2api.log`。
+- **运行日志**：桌面设置页可展开查看最后 40 行；手机面板新增「查看日志」，也可看数据目录里的 `opencode2api.log`。
 - 状态实时显示；进程挂掉会自动拉起。
 
 ## 界面说明
