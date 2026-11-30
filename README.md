@@ -2,6 +2,12 @@
 
 一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API；DSH 关闭再打开会自动重启。
 
+## 1.2.2 更新
+
+- 手机原生面板与桌面设置页对齐：移除「复制接入」「复制后台」，改为「复制地址」「复制 Key」；保留「打开后台」「查看日志」「项目主页」。
+- 「打开后台」在 dshGo 原生面板受平台限制：`link` 只接受 https，本地后台是 `http://127.0.0.1:8081`，因此会自动复制地址并提示粘贴到浏览器；桌面 Web UI 仍可直接打开。
+- 停止/重启在 Windows 之外补充 `ss` / `netstat` 兜底，Linux/macOS/Android 按端口找进程更可靠。
+
 ## 1.2.1 更新
 
 - 修复停止/重启：按端口反查并终止进程（Windows `netstat` + `taskkill`，macOS/Linux/Android 用 `lsof`/`fuser`/`/proc`），不再依赖可能丢失的 pid 文件；启动改为健康检查通过才算成功，并自动接管已有健康实例。
@@ -32,8 +38,8 @@ dsh plugin --profile web add dsh-plugin-opencode2api
 | 方式 | 命令 | 前提 |
 |---|---|---|
 | GitHub | `dsh plugin --profile web add github:king-andthe-nice/dsh-plugin-opencode2api` | 能访问 GitHub |
-| 本地包 | `dsh plugin --profile web add ./dsh-plugin-opencode2api-1.2.1.tgz` | 有 17 KB 的 tgz |
-| 局域网 | `dsh plugin --profile web add http://<手机IP>:8000/dsh-plugin-opencode2api-1.2.1.tgz` | 手机先 `python3 -m http.server 8000` |
+| 本地包 | `dsh plugin --profile web add ./dsh-plugin-opencode2api-1.2.2.tgz` | 有 17 KB 的 tgz |
+| 局域网 | `dsh plugin --profile web add http://<手机IP>:8000/dsh-plugin-opencode2api-1.2.2.tgz` | 手机先 `python3 -m http.server 8000` |
 
 装好后引擎会自动下载程序（约 5 MB）、生成配置并在 `0.0.0.0:8080` 启动（本机和局域网都能连）。首次下载失败会每 30 秒重试。
 
@@ -46,7 +52,7 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
 桌面端在 **设置 → 本地免费 API** 里操作；手机端在「本地API」面板里操作。面板会显示「模型商：已自动配置」。如果没配上，点面板里的「自动配置」重试；仍然失败时再手动接入：
 
 1. 打开「本地免费 API」面板。
-2. 点「复制接入」，得到：
+2. 点「复制地址」得到本机/局域网地址，点「复制 Key」得到 API Key：
 
    ```text
    本机：http://127.0.0.1:8080/v1
@@ -61,7 +67,7 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
 
 - **启动 / 停止 / 重启 / 重装**：重装会重新下载程序。
 - **仅本机 / 开局域网**：切换监听地址（`127.0.0.1` 或 `0.0.0.0`）。
-- **复制地址 / 复制 Key / 复制后台信息 / 打开后台**：桌面设置页与手机面板都提供。
+- **复制地址 / 复制 Key / 打开后台**：桌面设置页与手机面板都提供（手机原生面板的「打开后台」受 https 限制，会自动复制地址）。
 - **自动配置**：重新把本地 API 注册为模型商「本地免费 API」，并同步最新模型列表。
 - **运行日志**：桌面设置页可展开查看最后 40 行；手机面板新增「查看日志」，也可看数据目录里的 `opencode2api.log`。
 - 状态实时显示；进程挂掉会自动拉起。
