@@ -45,7 +45,7 @@ dsh plugin --profile web add dsh-plugin-opencode2api
 
 Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1:3080`）→ **设置 → 本地免费 API**，就能看到状态和操作按钮；手机 App 则在「本地API」胶囊/面板里。
 
-## 接入云端设备池（1.3.1）
+## 接入云端设备池（1.3.2）
 
 如果你有一个自己的中转站（例如本项目作者的 oc-proxy），可以把这台设备变成它的一个后端，让中转站把请求分过来。
 
