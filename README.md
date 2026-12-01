@@ -61,6 +61,14 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
 
 管理端看到设备「在线」后就会把请求分配过来。心跳超过 3 分钟没到会自动标记离线，重新上线自动恢复；长期不用时在管理端点「删除」会同时清理隧道和 DNS。
 
+### 隧道连不上怎么查（Windows 尤其看这里）
+
+1. 看日志：`<DSH_HOME>\dsh-go\opencode2api\cloudflared.log`（默认 `C:\Users\你的用户名\.dsh\...`），搜索 `ERR`、`exit`、`[plugin]`。出现 `下载到的不是可执行文件` 说明镜像返回了网页，删掉同目录的 `cloudflared.exe` 让插件重下即可。
+2. Windows Defender 有时会拦 cloudflared：在「病毒和威胁防护 → 排除项」里把插件数据目录加进去，再重新接入。
+3. 1.3.5 起，插件启动 cloudflared 后等 1.5 秒确认进程还活着；秒退会直接显示「隧道启动失败」，不再假装在线。
+4. 旧版留下的 `cloudflared.pid` 可能被别的程序复用，导致插件误以为隧道在跑。1.3.5 会核对进程名（Windows 用 `tasklist`，Linux 读 `/proc/<pid>/comm`，macOS 用 `ps`），不是 cloudflared 就忽略并重新启动。
+5. 回源地址统一用 `http://127.0.0.1:8080`，避免 Windows 上 `localhost` 先解析到 `::1` 而本地服务只监听 IPv4。
+
 退出：面板里点「退出设备池」，会同时从中转站删除这台设备。
 
 ## 使用
