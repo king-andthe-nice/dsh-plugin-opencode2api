@@ -2,6 +2,14 @@
 
 一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API；DSH 关闭再打开会自动重启。
 
+## 1.3.7 更新
+
+- 修复“cloudflared 下载失败后整台设备消失”：不再先删除旧二进制，改为先写 `cloudflared.new`，校验通过后再替换；下载失败保留旧文件，下次继续用或重试。
+- 修复“重启也连不上”：心跳和 20 秒隧道检查定时器现在先启动，再处理 cloudflared。即使下载/启动失败，设备也会继续心跳并显示“隧道启动中/重连中”，不会 3 分钟后直接离线。
+- 增加下载与启动的并发锁：20 秒检查、60 秒心跳和手动“立即心跳”不会再同时开多个 cloudflared 下载；慢网下只保留一个下载任务。
+- cloudflared 单镜像下载超时从 120 秒放宽到 240 秒，失败后退避重试（30s/60s/120s/180s），不再每 20 秒硬撞一次。
+- 心跳现在在隧道未知时上报 `tunnel:false`，避免中转站把没有隧道的设备当成可用设备派请求。
+
 ## 1.2.2 更新
 
 - 手机原生面板与桌面设置页对齐：移除「复制接入」「复制后台」，改为「复制地址」「复制 Key」；保留「打开后台」「查看日志」「项目主页」。
@@ -63,7 +71,7 @@ Windows / macOS / Linux 装好后，打开 DSH Web UI（默认 `http://127.0.0.1
 
 ### 隧道连不上怎么查（Windows 尤其看这里）
 
-1. 看日志：`<DSH_HOME>\dsh-go\opencode2api\cloudflared.log`（默认 `C:\Users\你的用户名\.dsh\...`），搜索 `ERR`、`exit`、`[plugin]`。出现 `下载到的不是可执行文件` 说明镜像返回了网页，删掉同目录的 `cloudflared.exe` 让插件重下即可。
+1. 看日志：`<DSH_HOME>\dsh-go\opencode2api\cloudflared.log`（默认 `C:\Users\你的用户名\.dsh\...`），搜索 `ERR`、`exit`、`[plugin]`。1.3.7 起出现 `下载到的不是可执行文件` 不会删除旧文件，会保留并重试；也可以手动把正确的 `cloudflared.exe` 放到同目录，重启 DSH 即可。
 2. Windows Defender 有时会拦 cloudflared：在「病毒和威胁防护 → 排除项」里把插件数据目录加进去，再重新接入。
 3. 1.3.5 起，插件启动 cloudflared 后等 1.5 秒确认进程还活着；秒退会直接显示「隧道启动失败」，不再假装在线。
 4. 旧版留下的 `cloudflared.pid` 可能被别的程序复用，导致插件误以为隧道在跑。1.3.5 会核对进程名（Windows 用 `tasklist`，Linux 读 `/proc/<pid>/comm`，macOS 用 `ps`），不是 cloudflared 就忽略并重新启动。
