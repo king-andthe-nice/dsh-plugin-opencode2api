@@ -2,6 +2,12 @@
 
 一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API。
 
+## 1.4.2 更新
+
+- **网页后台可重启/结束自身**：新增「重启管理页」和「结束管理页」。重启会拉起一个新的 supervisor 并自动接管正在运行的 API/隧道；结束只停管理页，API 和隧道继续运行。如果 DSH 插件还在运行，结束后的管理页可能约 30 秒后被插件自动拉起。
+- **跨平台自重启**：通过独立的 `lib/relaunch.js`（Node，无 shell 依赖）延迟拉起新进程，Windows / macOS / Linux / Android 都能用，不依赖 `setsid`、`start` 或 `cmd`。
+- **修复 pid 文件竞态**：旧 supervisor 退出时只有在 `supervisor.pid` 仍指向自己时才删除，避免把刚启动的新 supervisor 的 pid 文件误删。
+
 ## 1.4.1 更新
 
 - **网页后台补齐设置**：`http://127.0.0.1:20242` 现在除了监控和启动/停止/重启，还能加入/退出隧道、切换仅本机/局域网、复制 API Key 与后台密码、开关自动重启、开关 WARP 出口、重装程序、查看 API/隧道日志。设置不再只放在插件面板里。
