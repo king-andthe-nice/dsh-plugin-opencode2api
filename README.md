@@ -1,6 +1,16 @@
 # dsh-plugin-opencode2api · 本地免费 API
 
-一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API；DSH 关闭再打开会自动重启。
+一键把 [opencode2api](https://github.com/jasonxu114514/opencode2api) 装进 DSH：自动下载对应平台的程序、生成配置、启动并常驻，并自动把「本地免费 API」注册成 DSH 的模型商（模型列表从网关动态获取）。装好后本机就有一个专属的、兼容 OpenAI 的免费 API。
+
+## 1.4.0 更新
+
+- **独立守护进程**：`opencode2api` 与 `cloudflared` 改由常驻的 `supervisor` 管理，使用独立会话（detached）运行。关闭 DSH / dsh-go 后它们继续在后台跑；重新打开 App 不会重启它们，也不会把它们杀掉。
+- **手动控制**：面板新增「启动全部 / 停止全部 / 重启全部」「启动/停止/重启 API」「启动/停止/重启 隧道」。停止状态会持久化，App 重启后仍保持停止，直到你再次启动。
+- **状态监控**：面板显示守护状态、隧道在线/重连、连接数、隧道域名；也可用浏览器打开 `http://127.0.0.1:20242` 查看状态页并操作。
+- **修复反复下载 cloudflared**：旧版魔数校验只读取 4 字节却要求至少 1024 字节，导致已存在的有效程序总被判为无效，反复下载失败、隧道起不来。1.4.0 已修正。
+- 守护与手动状态保存在 `dsh-go/opencode2api/supervisor.json`，日志仍在同目录的 `cloudflared.log` / `opencode2api.log`。
+
+> Android 说明：proot 进程仍受系统限制。App 正常退出时守护进程会继续运行；但系统清理后台、强制停止 App 或回收内存时可能一并结束，这是手机系统的限制。Windows / macOS / Linux 上则完全独立于 App。
 
 ## 1.3.7 更新
 
